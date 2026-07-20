@@ -1,1 +1,10 @@
-export { DashboardWelcome } from "./components/dashboard-welcome";
+export { AutomationTimeline } from "./components/automation-timeline";
+export { BalanceCard } from "./components/balance-card";
+export { BasketCard } from "./components/basket-card";
+export { BasketGrid } from "./components/basket-grid";
+export { BottomNav } from "./components/bottom-nav";
+export { DashboardHeader } from "./components/dashboard-header";
+export { DashboardShell } from "./components/dashboard-shell";
+export { DashboardSidebar } from "./components/dashboard-sidebar";
+export { QuickActions } from "./components/quick-actions";
+export { RecentActivity } from "./components/recent-activity";
