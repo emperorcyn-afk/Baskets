@@ -1,2 +1,1 @@
-// Dashboard feature barrel
-export {};
+export { DashboardWelcome } from "./components/dashboard-welcome";

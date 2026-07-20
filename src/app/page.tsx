@@ -1,17 +1,16 @@
-import { createClient } from "@/utils/supabase/server";
+import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 
-export default async function Page() {
+import { ROUTES } from "@/shared/constants/routes";
+import { createClient } from "@/utils/supabase/server";
+
+export default async function HomePage() {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
-  const { data: todos } = await supabase.from("todos").select();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  return (
-    <ul>
-      {todos?.map((todo) => (
-        <li key={todo.id}>{todo.name}</li>
-      ))}
-    </ul>
-  );
+  redirect(user ? ROUTES.dashboard : ROUTES.login);
 }
