@@ -1,11 +1,12 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { budgetRemaining, monthlySpending } from "../data/mock-data";
 import { formatCurrency } from "../lib/format";
+import { useTransactions } from "@/features/transactions/hooks/use-transactions";
 
 import { QuickActions } from "./quick-actions";
 
@@ -29,7 +30,71 @@ function SpendingTooltip({
 }
 
 export function DashboardSidebar() {
-  const totalSpent = monthlySpending.reduce((sum, item) => sum + item.value, 0);
+  const [spendingData, setSpendingData] = useState<
+    Array<{ category: string; value: number; color: string }>
+  >([]);
+  const [totalSpent, setTotalSpent] = useState(0);
+  const [budgetRemaining, setBudgetRemaining] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const { fetchMonthlySpending, fetchTotalSpent, fetchBudgetRemaining } = useTransactions();
+
+  useEffect(() => {
+    const loadData = async () => {
+      const [spending, spent, remaining] = await Promise.all([
+        fetchMonthlySpending(),
+        fetchTotalSpent(),
+        fetchBudgetRemaining(10000),
+      ]);
+      setSpendingData(spending);
+      setTotalSpent(spent);
+      setBudgetRemaining(remaining);
+      setLoading(false);
+    };
+
+    loadData();
+  }, [fetchMonthlySpending, fetchTotalSpent, fetchBudgetRemaining]);
+
+  if (loading) {
+    return (
+      <aside className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Monthly Spending</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="mx-auto aspect-square w-full max-w-[220px] animate-pulse rounded-full bg-muted/50" />
+            <div className="space-y-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="h-4 w-full animate-pulse rounded bg-muted/50" />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <QuickActions />
+      </aside>
+    );
+  }
+
+  if (spendingData.length === 0) {
+    return (
+      <aside className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Monthly Spending</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
+              <p className="text-sm text-muted-foreground">No spending data yet.</p>
+              <p className="text-xs text-muted-foreground">
+                Transactions will appear here once recorded.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <QuickActions />
+      </aside>
+    );
+  }
 
   return (
     <aside className="space-y-6">
@@ -42,7 +107,7 @@ export function DashboardSidebar() {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={monthlySpending}
+                  data={spendingData}
                   cx="50%"
                   cy="50%"
                   innerRadius={55}
@@ -51,8 +116,8 @@ export function DashboardSidebar() {
                   dataKey="value"
                   strokeWidth={0}
                 >
-                  {monthlySpending.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
+                  {spendingData.map((entry) => (
+                    <Cell key={entry.category} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip content={<SpendingTooltip />} />
@@ -61,14 +126,14 @@ export function DashboardSidebar() {
           </div>
 
           <div className="space-y-2">
-            {monthlySpending.map((item) => (
-              <div key={item.name} className="flex items-center justify-between text-sm">
+            {spendingData.map((item) => (
+              <div key={item.category} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
                   <span
                     className="size-2.5 rounded-full"
                     style={{ backgroundColor: item.color }}
                   />
-                  <span className="text-muted-foreground">{item.name}</span>
+                  <span className="text-muted-foreground">{item.category}</span>
                 </div>
                 <span className="font-medium tabular-nums">{formatCurrency(item.value)}</span>
               </div>

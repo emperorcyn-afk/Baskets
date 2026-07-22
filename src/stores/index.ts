@@ -1,2 +1,1 @@
-// Zustand store barrel — export all stores from here
-export {};
+export { useBasketDialogStore } from "@/features/baskets/stores/use-basket-dialog";

@@ -14,11 +14,13 @@ export function formatGreeting() {
   return "Good Evening";
 }
 
-export function formatDate() {
+export function formatDate(date?: string | Date) {
+  const target = date ? new Date(date) : new Date();
+
   return new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
-  }).format(new Date());
+  }).format(target);
 }
